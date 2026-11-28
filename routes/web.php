@@ -24,7 +24,7 @@ Route::view('/contact', 'pages.contact')->name('contact');
 // })->middleware(['auth', 'verified'])->name('dashboard');
 
 // بعد الدخول نروح لقائمة إعلانات المعلن
-Route::get('/dashboard', fn() => redirect()->route('account.listings.index'))
+Route::redirect('/dashboard', '/account/listings')
     ->middleware('auth')
     ->name('dashboard');
 

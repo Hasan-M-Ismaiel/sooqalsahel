@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Region;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,8 +24,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $this->loadJsonTranslationsFrom(base_path('lang/custom'));
+        if (app()->isProduction()) {
+            URL::forceScheme('https');
+        }
         
+        $this->loadJsonTranslationsFrom(base_path('lang/custom'));
+
         Paginator::defaultView('vendor.pagination.site');
 
         View::composer('partials.search-bar', function ($view) {
