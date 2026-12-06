@@ -35,7 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    Route::prefix('account')->name('account.')->group(function () {
+    Route::prefix('account')->name('account.')->middleware('verified')->group(function () {
         Route::view('new', 'account.choose')->name('new');
         Route::resource('listings', AccountListingController::class)->except('show');
         Route::resource('banners', AccountBannerController::class)->except('show');
