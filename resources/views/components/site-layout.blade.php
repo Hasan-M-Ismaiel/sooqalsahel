@@ -11,6 +11,8 @@ $other = $locale === 'ar' ? 'en' : 'ar';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ? $title.' - ' : '' }}{{ __('سوق الساحل') }}</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,9 +24,9 @@ $other = $locale === 'ar' ? 'en' : 'ar';
 <body class="bg-[#F4F7F8] text-slate-900 antialiased">
     <header class="border-b border-slate-200 bg-white">
         <div class="mx-auto flex h-[76px] max-w-[1200px] items-center justify-between gap-3 px-4">
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                <span class="flex h-10 w-10 items-center justify-center rounded-[10px] bg-teal-700 text-[22px] font-bold text-white">{{ __('س') }}</span>
-                <span class="hidden text-[22px] font-bold text-teal-700 sm:inline">{{ __('سوق الساحل') }}</span>
+            <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2.5" aria-label="{{ __('سوق الساحل') }}">
+                <img src="{{ asset('images/logo-mark.png') }}" alt="" class="h-10 w-auto">
+                <span class="hidden text-[22px] font-bold text-[#003935] sm:inline">{{ __('سوق الساحل') }}</span>
             </a>
 
             <div class="flex items-center gap-2 sm:gap-3">
@@ -51,7 +53,10 @@ $other = $locale === 'ar' ? 'en' : 'ar';
 
     <footer class="mt-8 bg-teal-800 text-sm text-white">
         <div class="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-5 px-4 py-8 md:flex-row">
-            <span class="text-xl font-bold">{{ __('سوق الساحل') }}</span>
+            <span class="flex items-center gap-3">
+                <img src="{{ asset('images/logo-mark-white.png') }}" alt="" class="h-10 w-auto">
+                <span class="text-xl font-bold">{{ __('سوق الساحل') }}</span>
+            </span>
 
             <nav class="flex flex-wrap justify-center gap-x-7 gap-y-2" aria-label="{{ __('روابط مهمة') }}">
                 <a href="{{ route('about') }}" class="hover:underline">{{ __('من نحن') }}</a>
@@ -63,7 +68,7 @@ $other = $locale === 'ar' ? 'en' : 'ar';
             <span class="text-center">© {{ date('Y') }} {{ __('سوق الساحل') }}. {{ __('جميع الحقوق محفوظة') }}</span>
         </div>
     </footer>
-    
+
 </body>
 
 </html>

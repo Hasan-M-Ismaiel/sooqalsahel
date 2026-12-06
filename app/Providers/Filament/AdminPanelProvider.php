@@ -28,6 +28,9 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->brandName('سوق الساحل')
+            ->brandLogo(fn() => view('filament.brand'))
+            ->brandLogoHeight('2.25rem')
+            ->favicon(asset('favicon.ico'))
             ->font('Cairo')
             ->colors([
                 'primary' => Color::Teal,
