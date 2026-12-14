@@ -256,5 +256,6 @@
     "رمز التحقق من بريدك الإلكتروني": "Your email verification code",
     "أدخل الرمز التالي في صفحة التأكيد لإكمال إنشاء حسابك:": "Enter the following code on the verification page to complete creating your account:",
     "الرمز صالح لمدة :minutes دقائق.": "The code is valid for :minutes minutes.",
-    "إذا لم تطلب هذا الرمز فتجاهل هذه الرسالة، ولا تشاركه مع أحد.": "If you did not request this code, ignore this email and do not share it with anyone."
+    "إذا لم تطلب هذا الرمز فتجاهل هذه الرسالة، ولا تشاركه مع أحد.": "If you did not request this code, ignore this email and do not share it with anyone.",
+    "تصفح حسب التصنيف": "Browse by category"
 }
