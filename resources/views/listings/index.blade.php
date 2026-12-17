@@ -12,7 +12,7 @@
         @if ($listings->isEmpty())
             <p class="rounded-xl border border-slate-200 bg-white p-10 text-center text-slate-500">{{ __('ما في نتائج مطابقة، جرّب كلمات أو فلاتر مختلفة') }}</p>
         @else
-            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-4 gap-2 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
                 @foreach ($listings as $listing)
                     <x-listing-card :listing="$listing" />
                 @endforeach

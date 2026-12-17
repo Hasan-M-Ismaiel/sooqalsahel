@@ -31,6 +31,7 @@ class Listing extends Model
             'price' => 'integer',
             'is_featured' => 'boolean',
             'published_at' => 'datetime',
+            'sold_at' => 'datetime',
         ];
     }
 
@@ -80,5 +81,28 @@ class Listing extends Model
     public function getCoverUrlAttribute(): ?string
     {
         return $this->images->first()?->url;
+    }
+
+    public function scopeAvailable(Builder $query): Builder
+    {
+        return $query->whereNull('sold_at');
+    }
+
+    public function getClosedLabelAttribute(): string
+    {
+        return $this->closedText('badge');
+    }
+
+    public function getCloseActionLabelAttribute(): string
+    {
+        return $this->closedText('action');
+    }
+
+    private function closedText(string $key): string
+    {
+        $map = config('souq.closed');
+        $entry = $map[$this->category?->slug ?? 'default'] ?? $map['default'];
+
+        return __($entry[$key]);
     }
 }

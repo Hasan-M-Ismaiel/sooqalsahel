@@ -55,7 +55,7 @@
                 <h2 class="text-2xl font-bold">{{ __('الإعلانات المميزة') }}</h2>
                 <a href="{{ route('listings.index', ['featured' => 1]) }}" class="text-sm font-semibold text-teal-700">{{ __('عرض الكل') }}</a>
             </div>
-            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-4 gap-2 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
                 @foreach ($featured as $listing)
                 <x-listing-card :listing="$listing" />
                 @endforeach
@@ -72,7 +72,7 @@
             @if ($latest->isEmpty())
             <p class="rounded-xl border border-slate-200 bg-white p-10 text-center text-slate-500">{{ __('لا توجد إعلانات بعد') }}</p>
             @else
-            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-4 gap-2 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
                 @foreach ($latest as $listing)
                 <x-listing-card :listing="$listing" />
                 @endforeach

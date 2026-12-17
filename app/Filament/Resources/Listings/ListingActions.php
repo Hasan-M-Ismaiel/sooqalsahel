@@ -15,7 +15,7 @@ class ListingActions
             ->label('قبول ونشر')
             ->icon('heroicon-o-check-circle')
             ->color('success')
-            ->visible(fn (Listing $record): bool => $record->status !== Listing::STATUS_APPROVED)
+            ->visible(fn(Listing $record): bool => $record->status !== Listing::STATUS_APPROVED)
             ->requiresConfirmation()
             ->modalHeading('قبول الإعلان ونشره؟')
             ->modalDescription('سيظهر الإعلان فوراً على الموقع للزوار.')
@@ -40,7 +40,7 @@ class ListingActions
             ->label('رفض')
             ->icon('heroicon-o-x-circle')
             ->color('danger')
-            ->visible(fn (Listing $record): bool => $record->status !== Listing::STATUS_REJECTED)
+            ->visible(fn(Listing $record): bool => $record->status !== Listing::STATUS_REJECTED)
             ->modalHeading('رفض الإعلان')
             ->modalDescription('سيظهر سبب الرفض للمعلن في حسابه، وسيتمكن من تعديل إعلانه وإعادة إرساله.')
             ->modalSubmitActionLabel('تأكيد الرفض')
@@ -69,7 +69,7 @@ class ListingActions
     public static function toggleFeatured(bool $backToList = false): Action
     {
         return Action::make('toggleFeatured')
-            ->label(fn (Listing $record): string => $record->is_featured ? 'إلغاء التمييز' : 'تمييز الإعلان')
+            ->label(fn(Listing $record): string => $record->is_featured ? 'إلغاء التمييز' : 'تمييز الإعلان')
             ->icon('heroicon-o-star')
             ->color('warning')
             ->requiresConfirmation()
@@ -78,6 +78,28 @@ class ListingActions
 
                 Notification::make()
                     ->title($record->is_featured ? 'تم تمييز الإعلان' : 'تم إلغاء تمييز الإعلان')
+                    ->success()
+                    ->send();
+
+                if ($backToList) {
+                    $livewire->redirect(ListingResource::getUrl('index'));
+                }
+            });
+    }
+
+    public static function toggleSold(bool $backToList = false): Action
+    {
+        return Action::make('toggleSold')
+            ->label(fn(Listing $record): string => $record->sold_at ? 'إعادة كمتاح' : 'تحديد كمباع / مغلق')
+            ->icon('heroicon-o-tag')
+            ->color('gray')
+            ->visible(fn(Listing $record): bool => $record->status === Listing::STATUS_APPROVED)
+            ->requiresConfirmation()
+            ->action(function (Listing $record, $livewire) use ($backToList): void {
+                $record->forceFill(['sold_at' => $record->sold_at ? null : now()])->save();
+
+                Notification::make()
+                    ->title($record->sold_at ? 'تم تحديد الإعلان كمباع / مغلق' : 'عاد الإعلان متاحاً')
                     ->success()
                     ->send();
 

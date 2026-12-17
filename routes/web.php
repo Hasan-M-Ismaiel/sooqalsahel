@@ -7,6 +7,7 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AccountListingController;
 use App\Http\Controllers\BannerReceiptController;
+use App\Http\Controllers\ListingSoldController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ReceiptController;
 
@@ -43,6 +44,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/receipts/{listing}', ReceiptController::class)->name('receipts.show');
     Route::get('/banner-receipts/{banner}', BannerReceiptController::class)->name('banner-receipts.show');
+
+    Route::patch('/listings/{listing}/sold', ListingSoldController::class)
+        ->middleware('verified')
+        ->name('listings.sold');
 });
 
 require __DIR__ . '/auth.php';

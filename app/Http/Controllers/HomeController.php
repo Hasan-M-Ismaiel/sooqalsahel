@@ -16,14 +16,15 @@ class HomeController extends Controller
             ->limit(config('souq.banner.max_active'))
             ->get();
 
-        $featured = Listing::published()->featured()
-            ->with(['region', 'images'])
+        $featured = Listing::published()->featured()->available()
+            ->with(['region', 'images', 'category'])
             ->inRandomOrder()
             ->limit(4)
             ->get();
 
         $latest = Listing::published()
-            ->with(['region', 'images'])
+            ->with(['region', 'images', 'category'])
+            ->orderByRaw('sold_at IS NOT NULL')
             ->latest('published_at')
             ->paginate(8)
             ->withQueryString();

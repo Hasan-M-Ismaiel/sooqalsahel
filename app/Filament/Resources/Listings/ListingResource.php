@@ -81,20 +81,21 @@ class ListingResource extends Resource
                 ->schema([
                     TextEntry::make('title')->label('العنوان')->columnSpanFull(),
                     TextEntry::make('price')->label('السعر')
-                        ->formatStateUsing(fn ($state): string => number_format((int) $state).' ل.س'),
+                        ->formatStateUsing(fn($state): string => number_format((int) $state) . ' ل.س'),
                     TextEntry::make('status')->label('الحالة')->badge()
-                        ->formatStateUsing(fn (string $state): string => self::statusLabel($state))
-                        ->color(fn (string $state): string => self::statusColor($state)),
+                        ->formatStateUsing(fn(string $state): string => self::statusLabel($state))
+                        ->color(fn(string $state): string => self::statusColor($state)),
                     TextEntry::make('category.name_ar')->label('التصنيف'),
                     TextEntry::make('region.name_ar')->label('المنطقة'),
                     TextEntry::make('is_featured')->label('إعلان مميز')->badge()
-                        ->formatStateUsing(fn ($state): string => $state ? 'نعم' : 'لا')
-                        ->color(fn ($state): string => $state ? 'warning' : 'gray'),
+                        ->formatStateUsing(fn($state): string => $state ? 'نعم' : 'لا')
+                        ->color(fn($state): string => $state ? 'warning' : 'gray'),
+                    TextEntry::make('sold_at')->label('مباع / مغلق منذ')->dateTime('Y/m/d H:i')->placeholder('—'),
                     TextEntry::make('created_at')->label('تاريخ الإرسال')->dateTime('Y/m/d H:i'),
                     TextEntry::make('description')->label('الوصف')->columnSpanFull()
                         ->extraAttributes(['style' => 'white-space: pre-line']),
                     TextEntry::make('rejection_reason')->label('سبب الرفض السابق')->columnSpanFull()
-                        ->visible(fn (Listing $record): bool => filled($record->rejection_reason)),
+                        ->visible(fn(Listing $record): bool => filled($record->rejection_reason)),
                 ]),
 
             Section::make('الصور')
@@ -109,16 +110,16 @@ class ListingResource extends Resource
                     TextEntry::make('user.name')->label('الاسم'),
                     TextEntry::make('user.email')->label('البريد الإلكتروني'),
                     TextEntry::make('user.whatsapp')->label('واتساب')
-                        ->url(fn (?string $state): ?string => $state ? 'https://wa.me/'.ltrim($state, '+') : null)
+                        ->url(fn(?string $state): ?string => $state ? 'https://wa.me/' . ltrim($state, '+') : null)
                         ->openUrlInNewTab(),
                 ]),
 
             Section::make('الدفع')
                 ->schema([
                     TextEntry::make('standard_fee')->label('الرسوم القياسية (نشر + تمييز إن وُجد)')
-                        ->state(fn (Listing $record): string => number_format(
+                        ->state(fn(Listing $record): string => number_format(
                             config('souq.listing_fee') + ($record->is_featured ? config('souq.featured_fee') : 0)
-                        ).' ل.س'),
+                        ) . ' ل.س'),
                     ViewEntry::make('receipt_view')->label('إشعار الدفع')
                         ->view('filament.listing-receipt'),
                 ]),
@@ -135,10 +136,12 @@ class ListingResource extends Resource
                 TextColumn::make('category.name_ar')->label('التصنيف'),
                 TextColumn::make('region.name_ar')->label('المنطقة'),
                 TextColumn::make('price')->label('السعر')->sortable()
-                    ->formatStateUsing(fn ($state): string => number_format((int) $state).' ل.س'),
+                    ->formatStateUsing(fn($state): string => number_format((int) $state) . ' ل.س'),
                 TextColumn::make('status')->label('الحالة')->badge()
-                    ->formatStateUsing(fn (string $state): string => self::statusLabel($state))
-                    ->color(fn (string $state): string => self::statusColor($state)),
+                    ->formatStateUsing(fn(string $state): string => self::statusLabel($state))
+                    ->color(fn(string $state): string => self::statusColor($state)),
+                TextColumn::make('sold_at')->label('مباع / مغلق')->badge()->color('gray')
+                    ->state(fn(Listing $record): ?string => $record->sold_at ? 'مباع / مغلق' : null),
                 IconColumn::make('is_featured')->label('مميز')->boolean(),
                 TextColumn::make('created_at')->label('تاريخ الإرسال')->dateTime('Y/m/d H:i')->sortable(),
             ])
@@ -157,6 +160,7 @@ class ListingResource extends Resource
                 ListingActions::approve(),
                 ListingActions::reject(),
                 ActionGroup::make([
+                    ListingActions::toggleSold(),
                     ListingActions::toggleFeatured(),
                     DeleteAction::make(),
                 ]),

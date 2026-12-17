@@ -16,6 +16,7 @@ class ViewListing extends ViewRecord
             ListingActions::approve(backToList: true),
             ListingActions::reject(backToList: true),
             ListingActions::toggleFeatured(backToList: true),
+            ListingActions::toggleSold(backToList: true),
         ];
     }
 }

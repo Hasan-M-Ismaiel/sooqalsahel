@@ -43,4 +43,9 @@ class ListingPolicy
     {
         return $user->id === $listing->user_id;
     }
+
+    public function markSold(User $user, Listing $listing): bool
+    {
+        return $user->isAdmin() || $user->id === $listing->user_id;
+    }
 }

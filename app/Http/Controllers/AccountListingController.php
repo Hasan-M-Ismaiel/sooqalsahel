@@ -93,6 +93,7 @@ class AccountListingController extends Controller
 
         // أي تعديل = إعادة للمراجعة
         $listing->status = Listing::STATUS_PENDING;
+        $listing->sold_at = null;
         $listing->rejection_reason = null;
         $listing->save();
 
