@@ -30,9 +30,8 @@ $other = $locale === 'ar' ? 'en' : 'ar';
     <header class="relative border-b border-slate-200 bg-white"
         x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
         <div class="mx-auto flex h-[76px] max-w-[1200px] items-center justify-between gap-3 px-4">
-            <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2.5" aria-label="{{ __('سوق الساحل') }}">
-                <img src="{{ asset('images/logo-mark.png') }}" alt="" class="h-10 w-auto">
-                <span class="hidden text-[22px] font-bold text-[#003935] sm:inline">{{ __('سوق الساحل') }}</span>
+            <a href="{{ route('home') }}" class="flex shrink-0 items-center" aria-label="{{ __('سوق الساحل') }}">
+                <x-brand-logo />
             </a>
 
             {{-- الكمبيوتر والتابلت --}}
@@ -123,15 +122,12 @@ $other = $locale === 'ar' ? 'en' : 'ar';
             </nav>
         </div>
     </header>
-    
+
     <main>{{ $slot }}</main>
 
     <footer class="mt-8 bg-teal-800 text-sm text-white">
         <div class="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-5 px-4 py-8 md:flex-row">
-            <span class="flex items-center gap-3">
-                <img src="{{ asset('images/logo-mark-white.png') }}" alt="" class="h-10 w-auto">
-                <span class="text-xl font-bold">{{ __('سوق الساحل') }}</span>
-            </span>
+            <x-brand-logo variant="white" img="h-12" :always-text="true" />
 
             <nav class="flex flex-wrap justify-center gap-x-7 gap-y-2" aria-label="{{ __('روابط مهمة') }}">
                 <a href="{{ route('about') }}" class="hover:underline">{{ __('من نحن') }}</a>
