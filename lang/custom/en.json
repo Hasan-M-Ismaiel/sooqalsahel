@@ -294,5 +294,12 @@
     "طريقة التحقق": "verification method",
     "التحقق بالرسالة النصية متاح فقط لأرقام الجوال السورية. اختر البريد الإلكتروني أو أدخل رقماً سورياً.": "SMS verification is available for Syrian mobile numbers only. Choose email or enter a Syrian number.",
     "اختر طريقة استلام رمز التحقق:": "Choose how to receive your verification code:",
-    "اختر الطريقة المناسبة لك:": "Choose the option that suits you:"
+    "اختر الطريقة المناسبة لك:": "Choose the option that suits you:",
+    "التحقق الأمني": "security check",
+    "تعذّر إكمال التحقق الأمني حالياً، حاول مرة أخرى بعد قليل.": "We could not complete the security check right now. Please try again shortly.",
+    "فشل التحقق الأمني، أعد تحميل الصفحة وحاول مرة أخرى.": "The security check failed. Reload the page and try again.",
+    "جارٍ التحقق الأمني...": "Running security check...",
+    "التحقق الأمني يأخذ وقتاً أطول من المعتاد. تأكد من اتصالك أو أعد تحميل الصفحة.": "The security check is taking longer than usual. Check your connection or reload the page.",
+    "تعذّر التحقق الأمني. أعد تحميل الصفحة وحاول مرة أخرى.": "The security check could not load. Reload the page and try again.",
+    "نستخدم خدمة Cloudflare Turnstile للتحقق الأمني (للتأكد أنك لست برنامجاً آلياً) في نماذج التسجيل وإرسال رموز التحقق، وهي تتواصل مع خوادم Cloudflare لهذا الغرض.": "We use Cloudflare Turnstile for security checks (to confirm you are not an automated program) on the sign-up and verification-code forms; it communicates with Cloudflare servers for this purpose."
 }

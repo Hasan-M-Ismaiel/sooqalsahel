@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Rules\Turnstile;
 use App\Services\EmailOtpService;
 use App\Support\PhoneNumber;
 use Illuminate\Http\RedirectResponse;
@@ -25,13 +26,24 @@ class RegisteredUserController extends Controller
 
     public function store(Request $request, EmailOtpService $otp): RedirectResponse
     {
+
+        $request->validate(
+            ['cf-turnstile-response' => Turnstile::rules()],
+            [],
+            ['cf-turnstile-response' => __('التحقق الأمني')]
+        );
+
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => [
-                'required', 'string', 'lowercase', 'email', 'max:255',
+                'required',
+                'string',
+                'lowercase',
+                'email',
+                'max:255',
                 // يُرفض فقط إذا كان البريد مسجّلاً بحساب موثّق (بريد أو SMS)
-                Rule::unique(User::class)->where(fn ($q) => $q->where(
-                    fn ($w) => $w->whereNotNull('email_verified_at')->orWhereNotNull('phone_verified_at')
+                Rule::unique(User::class)->where(fn($q) => $q->where(
+                    fn($w) => $w->whereNotNull('email_verified_at')->orWhereNotNull('phone_verified_at')
                 )),
             ],
             'whatsapp' => ['required', 'string', 'regex:/^\+?[0-9]{8,15}$/'],
@@ -46,15 +58,17 @@ class RegisteredUserController extends Controller
 
         $channel = $request->input('verify_via');
 
-        if ($channel === 'sms'
-            && (! config('sms.enabled') || ! PhoneNumber::firstSyrianMobile($request->whatsapp, $request->phone))) {
+        if (
+            $channel === 'sms'
+            && (! config('sms.enabled') || ! PhoneNumber::firstSyrianMobile($request->whatsapp, $request->phone))
+        ) {
             throw ValidationException::withMessages([
                 'verify_via' => __('التحقق بالرسالة النصية متاح فقط لأرقام الجوال السورية. اختر البريد الإلكتروني أو أدخل رقماً سورياً.'),
             ]);
         }
 
         // حد لعدد مرات التسجيل بنفس البريد
-        $key = 'register:'.sha1($request->email);
+        $key = 'register:' . sha1($request->email);
         if (RateLimiter::tooManyAttempts($key, 3)) {
             throw ValidationException::withMessages([
                 'email' => __('تم تجاوز عدد المحاولات لهذا البريد، حاول لاحقاً.'),

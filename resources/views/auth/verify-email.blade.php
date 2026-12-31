@@ -1,9 +1,10 @@
 @php
     $status = session('otp_status');
     $isSms = $channel === 'sms';
+    $tsOn = \App\Rules\Turnstile::enabled();
     $showEmailBtn = ! $hasCode || $isSms;
     $showSmsBtn = $smsMasked && (! $hasCode || ! $isSms);
-    $methodBtn = 'w-full rounded-lg border border-teal-700 px-4 py-2.5 font-semibold text-teal-700 hover:bg-teal-50';
+    $methodBtn = 'w-full rounded-lg border border-teal-700 px-4 py-2.5 font-semibold text-teal-700 hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-60';
 @endphp
 
 <x-guest-layout>
@@ -75,47 +76,51 @@
 
             <x-primary-button class="w-full">{{ __('تأكيد الرمز') }}</x-primary-button>
         </form>
-
-        <form method="POST" action="{{ route('verification.send') }}" class="mt-5 text-center"
-              x-data="{ wait: {{ (int) $wait }} }"
-              x-init="setInterval(() => { if (wait > 0) wait-- }, 1000)">
-            @csrf
-            <input type="hidden" name="channel" value="{{ $channel }}">
-            <button type="submit" :disabled="wait > 0"
-                    class="text-sm font-semibold text-teal-700 hover:underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline">
-                <span x-show="wait <= 0">{{ __('إعادة إرسال الرمز') }}</span>
-                <span x-show="wait > 0" x-cloak>{{ __('إعادة الإرسال بعد') }} <span x-text="wait"></span> {{ __('ثانية') }}</span>
-            </button>
-        </form>
     @endif
 
-    @if ($showEmailBtn || $showSmsBtn)
-        <div class="mt-5 space-y-3 rounded-xl bg-slate-50 p-4 text-center text-sm">
-            <p class="text-slate-600">
-                @if ($hasCode)
-                    {{ $isSms ? __('لم يصلك الرمز؟ جرّب البريد الإلكتروني بدلاً من الرسالة النصية.') : __('تفضّل التحقق برقم هاتفك؟') }}
-                @else
-                    {{ __('اختر الطريقة المناسبة لك:') }}
+    {{-- أزرار الإرسال: نموذج واحد وودجت واحد، وكل زر يحمل قناته --}}
+    <form method="POST" action="{{ route('verification.send') }}" class="mt-5 space-y-4"
+          x-data="{ wait: {{ (int) $wait }}, ts: @js($tsOn ? 'wait' : 'ok') }"
+          x-init="if (window.__ts) ts = window.__ts; setInterval(() => { if (wait > 0) wait-- }, 1000)"
+          @turnstile.window="ts = $event.detail"
+          @submit="if (ts !== 'ok') $event.preventDefault()">
+        @csrf
+
+        @if ($hasCode)
+            <div class="text-center">
+                <button type="submit" name="channel" value="{{ $channel }}" :disabled="wait > 0 || ts !== 'ok'"
+                        class="text-sm font-semibold text-teal-700 hover:underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline">
+                    <span x-show="wait <= 0">{{ __('إعادة إرسال الرمز') }}</span>
+                    <span x-show="wait > 0" x-cloak>{{ __('إعادة الإرسال بعد') }} <span x-text="wait"></span> {{ __('ثانية') }}</span>
+                </button>
+            </div>
+        @endif
+
+        @if ($showEmailBtn || $showSmsBtn)
+            <div class="space-y-3 rounded-xl bg-slate-50 p-4 text-center text-sm">
+                <p class="text-slate-600">
+                    @if ($hasCode)
+                        {{ $isSms ? __('لم يصلك الرمز؟ جرّب البريد الإلكتروني بدلاً من الرسالة النصية.') : __('تفضّل التحقق برقم هاتفك؟') }}
+                    @else
+                        {{ __('اختر الطريقة المناسبة لك:') }}
+                    @endif
+                </p>
+
+                @if ($showSmsBtn)
+                    <button type="submit" name="channel" value="sms" :disabled="ts !== 'ok'" class="{{ $methodBtn }}">{{ __('أرسل الرمز برسالة SMS إلى :number', ['number' => $smsMasked]) }}</button>
                 @endif
-            </p>
 
-            @if ($showSmsBtn)
-                <form method="POST" action="{{ route('verification.send') }}">
-                    @csrf
-                    <input type="hidden" name="channel" value="sms">
-                    <button type="submit" class="{{ $methodBtn }}">{{ __('أرسل الرمز برسالة SMS إلى :number', ['number' => $smsMasked]) }}</button>
-                </form>
-            @endif
+                @if ($showEmailBtn)
+                    <button type="submit" name="channel" value="email" :disabled="ts !== 'ok'" class="{{ $methodBtn }}">{{ __('أرسل الرمز إلى بريدي الإلكتروني') }}</button>
+                @endif
+            </div>
+        @endif
 
-            @if ($showEmailBtn)
-                <form method="POST" action="{{ route('verification.send') }}">
-                    @csrf
-                    <input type="hidden" name="channel" value="email">
-                    <button type="submit" class="{{ $methodBtn }}">{{ __('أرسل الرمز إلى بريدي الإلكتروني') }}</button>
-                </form>
-            @endif
-        </div>
-    @endif
+        @if ($tsOn)
+            <x-turnstile />
+        @endif
+        <x-input-error :messages="$errors->get('cf-turnstile-response')" class="text-center" />
+    </form>
 
     @if ($hasCode)
         <p class="mt-4 text-center text-xs leading-5 text-slate-500">
