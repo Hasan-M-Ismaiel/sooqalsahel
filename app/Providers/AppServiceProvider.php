@@ -5,6 +5,9 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use App\Models\Category;
 use App\Models\Region;
+use App\Services\Sms\LogGateway;
+use App\Services\Sms\MsgPlusGateway;
+use App\Services\Sms\SmsGateway;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\URL;
@@ -16,7 +19,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(SmsGateway::class, fn() => match (config('sms.driver')) {
+            'msgplus' => new MsgPlusGateway(),
+            default => new LogGateway(),
+        });
     }
 
     /**
@@ -27,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
         if (app()->isProduction()) {
             URL::forceScheme('https');
         }
-        
+
         $this->loadJsonTranslationsFrom(base_path('lang/custom'));
 
         Paginator::defaultView('vendor.pagination.site');

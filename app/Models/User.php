@@ -51,6 +51,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'phone_verified_at' => 'datetime',
         ];
     }
 
@@ -102,5 +103,21 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function sendEmailVerificationNotification(): void
     {
         app(EmailOtpService::class)->send($this);
+    }
+
+    public function hasVerifiedEmail(): bool
+    {
+        // الحساب موثّق إذا تأكد البريد أو رقم الهاتف (SMS)
+        return $this->email_verified_at !== null || $this->phone_verified_at !== null;
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        // لا نرسل رابط إعادة التعيين إلا لبريد موثّق
+        if ($this->email_verified_at === null) {
+            return;
+        }
+
+        parent::sendPasswordResetNotification($token);
     }
 }

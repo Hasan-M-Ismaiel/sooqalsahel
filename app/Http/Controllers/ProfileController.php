@@ -36,7 +36,7 @@ class ProfileController extends Controller
 
         $user->save();
 
-        if ($emailChanged) {
+        if ($emailChanged && ! $user->hasVerifiedEmail()) {
             $user->sendEmailVerificationNotification();
 
             return Redirect::route('verification.notice');
